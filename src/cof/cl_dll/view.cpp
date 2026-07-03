@@ -26,6 +26,8 @@
 #include "shake.h"
 #include "hltv.h"
 #include "view.h"
+#include "view_offhand.h"  
+
 #include <string.h>
 
 // Spectator Mode
@@ -1150,8 +1152,9 @@ void V_CalcNormalRefdef( struct ref_params_s *pparams )
 	}
 
 	lasttime = pparams->time;
-
 	v_origin = pparams->vieworg;
+
+	Offhand_UpdateAndSubmit( pparams, view );
 }
 
 void V_SmoothInterpolateAngles( float * startAngle, float * endAngle, float * finalAngle, float degreesPerSec )
@@ -1974,6 +1977,9 @@ V_Init
 */
 void V_Init( void )
 {
+
+	Offhand_Init();   // Init offhand
+
 	scr_ofsx = gEngfuncs.pfnRegisterVariable( "scr_ofsx","0", 0 );
 	scr_ofsy = gEngfuncs.pfnRegisterVariable( "scr_ofsy","0", 0 );
 	scr_ofsz = gEngfuncs.pfnRegisterVariable( "scr_ofsz","0", 0 );

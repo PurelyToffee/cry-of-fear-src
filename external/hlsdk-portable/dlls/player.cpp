@@ -3928,9 +3928,11 @@ void CBasePlayer::ItemPostFrame()
 	ImpulseCommands();
 
 	if( !m_pActiveItem )
-		return;
+		m_pActiveItem->ItemPostFrame();
 
-	m_pActiveItem->ItemPostFrame();
+	if( m_pActiveItemOffhand ) //For dual weilding
+        m_pActiveItemOffhand->ItemPostFrame();
+
 }
 
 int CBasePlayer::AmmoInventory( int iAmmoIndex )

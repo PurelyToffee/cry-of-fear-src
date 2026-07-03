@@ -259,6 +259,7 @@ int CHudAmmo::Init( void )
 	gHUD.AddHudElem( this );
 
 	HOOK_MESSAGE( CurWeapon );
+	HOOK_MESSAGE( OffWeapon );
 	HOOK_MESSAGE( WeaponList );
 	HOOK_MESSAGE( AmmoPickup );
 	HOOK_MESSAGE( WeapPickup );

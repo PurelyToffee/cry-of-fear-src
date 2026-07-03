@@ -693,6 +693,23 @@ void CBasePlayerWeapon::ItemPostFrame( void )
 	{
 		WeaponIdle();
 	}
+
+	if( m_pActiveItem )
+		m_pActiveItem->ItemPostFrame();
+
+	if( m_pActiveItemOffhand )
+	{
+		string_t savedVM = pev->viewmodel;
+		string_t savedWM = pev->weaponmodel;
+
+		m_pActiveItemOffhand->ItemPostFrame();   // runs completely unmodified — CWeaponCycler, switchblade, whatever
+
+		m_iszOffhandViewmodel = pev->viewmodel;  // capture what it wanted to show
+		m_iszOffhandWeaponmodel = pev->weaponmodel;
+
+		pev->viewmodel = savedVM;                // restore before the engine snapshots this frame
+		pev->weaponmodel = savedWM;
+	}
 }
 
 void CBasePlayerItem::DestroyItem( void )
@@ -836,6 +853,12 @@ void CBasePlayerWeapon::SendWeaponAnim( int iAnim, int skiplocal, int body )
 		skiplocal = !pev->oldbuttons;
 	else
 		skiplocal = 0;
+
+	if( m_fIsOffhand )
+	{
+		m_pPlayer->CacheOffhandAnim( iAnim, pev->body );
+		return;
+	}
 
 	m_pPlayer->pev->weaponanim = iAnim;
 
