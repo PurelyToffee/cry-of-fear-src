@@ -12,6 +12,7 @@ struct OffhandState
 	int sequence;
 	int frame;
 	int body;
+	float animStartTime;
 };
 
 extern cl_entity_t  g_OffhandEnt;

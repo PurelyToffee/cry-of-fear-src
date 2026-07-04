@@ -518,7 +518,12 @@ int CHudAmmo::MsgFunc_OffWeapon( const char *pszName, int iSize, void *pbuf )
 
 	int modelIndex = gEngfuncs.pEventAPI->EV_FindModelIndex( modelName );
 	Offhand_SetModel( modelIndex );
-	g_offhandState.sequence = anim;
+	if( anim != g_offhandState.sequence )
+	{
+		g_offhandState.sequence = anim;
+		g_offhandState.animStartTime = gEngfuncs.GetClientTime();   // new field, see below
+	}
+	
 	g_offhandState.body = body;
 
 	return 1;

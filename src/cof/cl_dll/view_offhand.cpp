@@ -50,19 +50,21 @@ void Offhand_UpdateAndSubmit( struct ref_params_s *pparams, cl_entity_t *mainVie
 	VectorCopy( mainView->origin, g_OffhandEnt.origin );
 	VectorCopy( mainView->angles, g_OffhandEnt.angles );
 
-	vec3_t fwd, right, up;
-	AngleVectors( g_OffhandEnt.angles, fwd, right, up );
-	VectorMA( g_OffhandEnt.origin, -g_offhand_offset->value, right, g_OffhandEnt.origin );
-
+	//Commented out because it was adding an offset to the offhand model.
+	//vec3_t fwd, right, up;
+	//AngleVectors( g_OffhandEnt.angles, fwd, right, up );
+	//VectorMA( g_OffhandEnt.origin, -g_offhand_offset->value, right, g_OffhandEnt.origin );
 
 	VectorCopy( g_OffhandEnt.origin, g_OffhandEnt.curstate.origin );
-	VectorCopy( g_OffhandEnt.origin, g_OffhandEnt.latched.prevorigin );
-	VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.curstate.angles );
-	VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.latched.prevangles );
+    VectorCopy( g_OffhandEnt.origin, g_OffhandEnt.latched.prevorigin );
+    VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.curstate.angles );
+    VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.latched.prevangles );
 
 	g_OffhandEnt.curstate.sequence = g_offhandState.sequence;
 	g_OffhandEnt.curstate.frame    = g_offhandState.frame;
 	g_OffhandEnt.curstate.body     = g_offhandState.body;
+	g_OffhandEnt.curstate.animtime = g_offhandState.animStartTime;
+	g_OffhandEnt.curstate.framerate = 1.0f;
 
 	gEngfuncs.CL_CreateVisibleEntity( ET_NORMAL, &g_OffhandEnt );
 }
