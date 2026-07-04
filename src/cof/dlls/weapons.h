@@ -55,9 +55,6 @@ public:
 
 	BOOL m_fRegisteredSound;// whether or not this grenade has issued its DANGER sound to the world sound list yet.
 
-	//For dual weapon mechanic
-	bool m_fIsOffhand = false;
-
 };
 
 // constant items
@@ -85,6 +82,7 @@ public:
 #define WEAPON_MOBILE			16
 #define WEAPON_SWITCHBLADE		17
 #define WEAPON_MOBILE_SWITCHBLADE	18
+#define WEAPON_DUAL_MOBILE_SWITCHBLADE	19
 
 #define WEAPON_ALLWEAPONS		(~(1<<WEAPON_SUIT))
 
@@ -326,6 +324,7 @@ public:
 
 	virtual void ItemPostFrame( void );	// called each frame by the player PostThink
 	// called by CBasePlayerWeapons ItemPostFrame()
+
 	virtual void PrimaryAttack( void ) { return; }				// do "+ATTACK"
 	virtual void SecondaryAttack( void ) { return; }			// do "+ATTACK2"
 	virtual void Reload( void ) { return; }						// do "+RELOAD"
@@ -361,7 +360,12 @@ public:
 	// hle time creep vars
 	float	m_flPrevPrimaryAttack;
 	float	m_flLastFireTime;
+
+	//For dual weapon mechanic
+	bool m_fIsOffhand = false;
 };
+
+
 
 class CBasePlayerAmmo : public CBaseEntity
 {
@@ -429,6 +433,11 @@ extern MULTIDAMAGE gMultiDamage;
 #define VECTOR_CONE_10DEGREES	Vector( 0.08716, 0.08716, 0.08716 )
 #define VECTOR_CONE_15DEGREES	Vector( 0.13053, 0.13053, 0.13053 )
 #define VECTOR_CONE_20DEGREES	Vector( 0.17365, 0.17365, 0.17365 )
+
+
+
+BOOL CanAttack( float attack_time, float curtime, BOOL isPredicted );
+
 
 //=========================================================
 // CWeaponBox - a single entity that can store weapons

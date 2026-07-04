@@ -3,6 +3,7 @@
 #include "cl_entity.h"
 #include "ref_params.h"
 #include "com_model.h"
+#include "entity_types.h"
 #include "r_studioint.h"
 
 #include "view_offhand.h"
@@ -52,6 +53,12 @@ void Offhand_UpdateAndSubmit( struct ref_params_s *pparams, cl_entity_t *mainVie
 	vec3_t fwd, right, up;
 	AngleVectors( g_OffhandEnt.angles, fwd, right, up );
 	VectorMA( g_OffhandEnt.origin, -g_offhand_offset->value, right, g_OffhandEnt.origin );
+
+
+	VectorCopy( g_OffhandEnt.origin, g_OffhandEnt.curstate.origin );
+	VectorCopy( g_OffhandEnt.origin, g_OffhandEnt.latched.prevorigin );
+	VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.curstate.angles );
+	VectorCopy( g_OffhandEnt.angles, g_OffhandEnt.latched.prevangles );
 
 	g_OffhandEnt.curstate.sequence = g_offhandState.sequence;
 	g_OffhandEnt.curstate.frame    = g_offhandState.frame;

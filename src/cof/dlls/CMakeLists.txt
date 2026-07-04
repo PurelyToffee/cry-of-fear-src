@@ -80,6 +80,8 @@ set (SVDLL_SOURCES
 	crowbar.cpp
 	defaultai.cpp
 	doors.cpp
+	dual_wield.cpp                  
+	dual_mobile_switchblade.cpp    
 	effects.cpp
 	egon.cpp
 	explode.cpp

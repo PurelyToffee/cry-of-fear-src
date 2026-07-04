@@ -139,6 +139,7 @@ public:
 	float				m_flDuckTime;		// how long we've been ducking
 	float				m_flWallJumpTime;	// how long until next walljump
 
+	
 	float				m_flSuitUpdate;					// when to play next suit update
 	int					m_rgSuitPlayList[CSUITPLAYLIST];// next sentencenum to play for suit update
 	int					m_iSuitPlayNext;				// next sentence slot for queue storage;
@@ -182,7 +183,6 @@ public:
 	// usable player items 
 	CBasePlayerItem	*m_rgpPlayerItems[MAX_ITEM_TYPES];
 	CBasePlayerItem *m_pActiveItem;
-	CBasePlayerItem *m_pActiveItemOffhand; //For dual weapon weilding
 	CBasePlayerItem *m_pClientActiveItem;  // client version of the active item
 	CBasePlayerItem *m_pLastItem;
 
@@ -270,6 +270,7 @@ public:
 	void DropPlayerItem ( char *pszItemName );
 	BOOL HasPlayerItem( CBasePlayerItem *pCheckItem );
 	BOOL HasNamedPlayerItem( const char *pszItemName );
+	CBasePlayerItem *GetNamedPlayerItem( const char *pszItemName );   // new
 	BOOL HasPlayerItemFromID( int nID );
 	BOOL HasWeapons( void );// do I have ANY weapons?
 	void SelectPrevItem( int iItem );
@@ -349,6 +350,19 @@ public:
 	int m_iAutoWepSwitch;
 
 	Vector m_vecLastViewAngles;
+
+
+	string_t m_iszOffhandViewmodel;
+	int      m_iOffhandAnim;
+	int      m_iOffhandBody;
+	string_t m_iszLastOffhandViewmodel;
+	int      m_iLastOffhandAnim;
+	int      m_iLastOffhandBody;
+
+	void CacheOffhandAnim( int iAnim, int body );
+	void SendOffhandWeaponMsg( void );
+	void ClearOffhandWeapon( void );
+
 };
 
 #define AUTOAIM_2DEGREES  0.0348994967025

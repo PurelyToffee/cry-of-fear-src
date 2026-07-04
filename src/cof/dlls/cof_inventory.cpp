@@ -628,21 +628,26 @@ void CBasePlayer::COF_DualWieldInventoryItems( int iFirst, int iSecond )
 	if( !COF_LoadItemDef( pszFirst, &firstDef ) || !COF_LoadItemDef( pszSecond, &secondDef ) )
 		return;
 
-	if( COF_IsMobileSwitchbladePair( firstDef, pszFirst, secondDef, pszSecond ) )
-	{
-		COF_EquipMobileSwitchblade( this );
-		return;
-	}
-
 	if( strncmp( firstDef.className, "weapon_", 7 ) || strncmp( secondDef.className, "weapon_", 7 ) )
 	{
 		ClientPrint( pev, HUD_PRINTCENTER, "Only weapons can be dual wielded" );
 		return;
 	}
 
-	COF_SetQuickSlot( 0, iFirst );
-	COF_SetQuickSlot( 1, iSecond );
-	ClientPrint( pev, HUD_PRINTCENTER, "Dual wield pair assigned to slots 1 and 2" );
+	const BOOL isMobileSwitchbladePair =
+		( !strcmp( firstDef.className, "weapon_mobile" ) && !strcmp( secondDef.className, "weapon_switchblade" ) ) ||
+		( !strcmp( firstDef.className, "weapon_switchblade" ) && !strcmp( secondDef.className, "weapon_mobile" ) );
+
+	if( !isMobileSwitchbladePair )
+	{
+		ClientPrint( pev, HUD_PRINTCENTER, "These items cannot be dual wielded" );
+		return;
+	}
+
+	if( !HasNamedPlayerItem( "weapon_dual_mobile_switchblade" ) )
+		GiveNamedItem( "weapon_dual_mobile_switchblade" );
+
+	SelectItem( "weapon_dual_mobile_switchblade" );
 }
 
 static CBasePlayer *COF_FindPlayer( CBaseEntity *pActivator, CBaseEntity *pCaller )

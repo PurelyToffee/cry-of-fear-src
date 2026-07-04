@@ -216,13 +216,30 @@ BOOL CBasePlayerWeapon::DefaultDeploy( const char *szViewModel, const char *szWe
 	if( !CanDeploy() )
 		return FALSE;
 
-	gEngfuncs.CL_LoadModel( szViewModel, &m_pPlayer->pev->viewmodel );
+#ifndef CLIENT_DLL
+	m_pPlayer->TabulateAmmo();
+#endif
 
+	if( m_fIsOffhand )
+		m_pPlayer->m_iszOffhandViewmodel = MAKE_STRING( szViewModel );
+	else
+	{
+		m_pPlayer->pev->viewmodel = MAKE_STRING( szViewModel );
+		m_pPlayer->pev->weaponmodel = MAKE_STRING( szWeaponModel );
+	}
+
+#ifndef CLIENT_DLL
+	char buf[128];
+	sprintf( buf, "DefaultDeploy: model='%s' fIsOffhand=%d\n", szViewModel, m_fIsOffhand );
+	ClientPrint( m_pPlayer->pev, HUD_PRINTCENTER, buf );
+#endif
+
+	strcpy( m_pPlayer->m_szAnimExtention, szAnimExt );
 	SendWeaponAnim( iAnim, skiplocal, body );
 
-	g_irunninggausspred = false;
-	m_pPlayer->m_flNextAttack = 0.5f;
-	m_flTimeWeaponIdle = 1.0f;
+	m_pPlayer->m_flNextAttack = UTIL_WeaponTimeBase() + 0.5f;
+	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0f;
+	m_flLastFireTime = 0.0f;
 	return TRUE;
 }
 

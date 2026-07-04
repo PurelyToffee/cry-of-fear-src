@@ -65,6 +65,8 @@ endif()
 set (CLDLL_SOURCES
 	../dlls/crossbow.cpp
 	../dlls/crowbar.cpp
+	../dlls/dual_wield.cpp               
+	../dlls/dual_mobile_switchblade.cpp 
 	../dlls/egon.cpp
 	../dlls/gauss.cpp
 	../dlls/handgrenade.cpp
@@ -127,6 +129,7 @@ set (CLDLL_SOURCES
 	tri.cpp
 	util.cpp
 	view.cpp
+	view_offhand.cpp
 	cof_ui.cpp
 	cof_inventory_client.cpp
 	../public/safe_snprintf.c

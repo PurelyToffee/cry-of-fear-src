@@ -863,6 +863,13 @@ void CBasePlayerWeapon::SendWeaponAnim( int iAnim, int skiplocal, int body )
 	else
 		skiplocal = 0;
 
+	if( m_fIsOffhand )
+	{
+		m_pPlayer->CacheOffhandAnim( iAnim, body );
+		//m_pPlayer->m_iszOffhandViewmodel = m_pPlayer->pev->viewmodel;   // was: pev->viewmodel
+		return;
+	}
+
 	m_pPlayer->pev->weaponanim = iAnim;
 
 #if CLIENT_WEAPONS
@@ -1006,8 +1013,15 @@ BOOL CBasePlayerWeapon::DefaultDeploy( const char *szViewModel, const char *szWe
 		return FALSE;
 
 	m_pPlayer->TabulateAmmo();
-	m_pPlayer->pev->viewmodel = MAKE_STRING( szViewModel );
-	m_pPlayer->pev->weaponmodel = MAKE_STRING( szWeaponModel );
+
+	if( m_fIsOffhand )
+		m_pPlayer->m_iszOffhandViewmodel = MAKE_STRING( szViewModel );
+	else
+	{
+		m_pPlayer->pev->viewmodel = MAKE_STRING( szViewModel );
+		m_pPlayer->pev->weaponmodel = MAKE_STRING( szWeaponModel );
+	}
+
 	strcpy( m_pPlayer->m_szAnimExtention, szAnimExt );
 	SendWeaponAnim( iAnim, skiplocal, body );
 

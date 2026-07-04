@@ -98,7 +98,6 @@ TYPEDESCRIPTION	CBasePlayer::m_playerSaveData[] =
 
 	DEFINE_ARRAY( CBasePlayer, m_rgpPlayerItems, FIELD_CLASSPTR, MAX_ITEM_TYPES ),
 	DEFINE_FIELD( CBasePlayer, m_pActiveItem, FIELD_CLASSPTR ),
-	DEFINE_FIELD( CBasePlayer, m_pActiveItemOffhand, FIELD_CLASSPTR ), //For dual weilding
 	DEFINE_FIELD( CBasePlayer, m_pLastItem, FIELD_CLASSPTR ),
 
 	DEFINE_ARRAY( CBasePlayer, m_rgAmmo, FIELD_INTEGER, MAX_AMMO_SLOTS ),
@@ -159,6 +158,7 @@ int gmsgResetHUD = 0;
 int gmsgInitHUD = 0;
 int gmsgShowGameTitle = 0;
 int gmsgCurWeapon = 0;
+int gmsgOffWeapon = 0;
 int gmsgHealth = 0;
 int gmsgDamage = 0;
 int gmsgBattery = 0;
@@ -202,7 +202,10 @@ void LinkUserMessages( void )
 	}
 
 	gmsgSelAmmo = REG_USER_MSG( "SelAmmo", sizeof(SelAmmo) );
+
 	gmsgCurWeapon = REG_USER_MSG( "CurWeapon", 3 );
+	gmsgOffWeapon = REG_USER_MSG( "OffWeapon", -1 );
+
 	gmsgGeigerRange = REG_USER_MSG( "Geiger", 1 );
 	gmsgFlashlight = REG_USER_MSG( "Flashlight", 2 );
 	gmsgFlashBattery = REG_USER_MSG( "FlashBat", 1 );
@@ -895,6 +898,44 @@ void CBasePlayer::RemoveAllItems( BOOL removeSuit )
 		WRITE_BYTE( 0 );
 		WRITE_BYTE( 0 );
 	MESSAGE_END();
+
+	ClearOffhandWeapon();
+}
+
+
+void CBasePlayer::CacheOffhandAnim( int iAnim, int body )
+{
+	m_iOffhandAnim = iAnim;
+	m_iOffhandBody = body;
+}
+
+void CBasePlayer::SendOffhandWeaponMsg( void )
+{
+	if( m_iszOffhandViewmodel == m_iszLastOffhandViewmodel &&
+	    m_iOffhandAnim == m_iLastOffhandAnim &&
+	    m_iOffhandBody == m_iLastOffhandBody )
+		return; // nothing changed, don't spam the network
+
+	MESSAGE_BEGIN( MSG_ONE, gmsgOffWeapon, NULL, pev );
+		WRITE_STRING( STRING( m_iszOffhandViewmodel ) );
+		WRITE_BYTE( m_iOffhandAnim );
+		WRITE_BYTE( m_iOffhandBody );
+	MESSAGE_END();
+
+	m_iszLastOffhandViewmodel = m_iszOffhandViewmodel;
+	m_iLastOffhandAnim = m_iOffhandAnim;
+	m_iLastOffhandBody = m_iOffhandBody;
+}
+
+void CBasePlayer::ClearOffhandWeapon( void )
+{
+	m_iszOffhandViewmodel = iStringNull;
+	m_iOffhandAnim = 0;
+	m_iOffhandBody = 0;
+
+	// force-send an empty model name so the client tears down g_OffhandEnt
+	m_iszLastOffhandViewmodel = MAKE_STRING( "force" ); // guarantee mismatch so SendOffhandWeaponMsg fires
+	SendOffhandWeaponMsg();
 }
 
 /*
@@ -4772,6 +4813,30 @@ BOOL CBasePlayer::HasNamedPlayerItem( const char *pszItemName )
 	}
 
 	return FALSE;
+}
+
+//=========================================================
+// GetNamedPlayerItem Get pointer to a specific player item from its name
+//=========================================================
+CBasePlayerItem *CBasePlayer::GetNamedPlayerItem( const char *pszItemName )
+{
+	CBasePlayerItem *pItem;
+	int i;
+
+	for( i = 0; i < MAX_ITEM_TYPES; i++ )
+	{
+		pItem = m_rgpPlayerItems[i];
+
+		while( pItem )
+		{
+			if( !strcmp( pszItemName, STRING( pItem->pev->classname ) ) )
+				return pItem;
+
+			pItem = pItem->m_pNext;
+		}
+	}
+
+	return NULL;
 }
 
 //=========================================================

@@ -22,6 +22,8 @@
 #include "cl_util.h"
 #include "parsemsg.h"
 #include "pm_shared.h"
+#include "event_api.h"
+#include "view_offhand.h"
 
 #include <string.h>
 #include <stdio.h>
@@ -233,6 +235,7 @@ DECLARE_MESSAGE( m_Ammo, AmmoPickup )	// flashes an ammo pickup record
 DECLARE_MESSAGE( m_Ammo, WeapPickup )    // flashes a weapon pickup record
 DECLARE_MESSAGE( m_Ammo, HideWeapon )	// hides the weapon, ammo, and crosshair displays temporarily
 DECLARE_MESSAGE( m_Ammo, ItemPickup )
+DECLARE_MESSAGE( m_Ammo, OffWeapon )
 
 DECLARE_COMMAND( m_Ammo, Slot1 )
 DECLARE_COMMAND( m_Ammo, Slot2 )
@@ -247,6 +250,7 @@ DECLARE_COMMAND( m_Ammo, Slot10 )
 DECLARE_COMMAND( m_Ammo, Close )
 DECLARE_COMMAND( m_Ammo, NextWeapon )
 DECLARE_COMMAND( m_Ammo, PrevWeapon )
+
 
 // width of ammo fonts
 #define AMMO_SMALL_WIDTH 10
@@ -494,6 +498,28 @@ int CHudAmmo::MsgFunc_AmmoX( const char *pszName, int iSize, void *pbuf )
 	int iCount = READ_BYTE();
 
 	gWR.SetAmmo( iIndex, abs( iCount ) );
+
+	return 1;
+}
+
+int CHudAmmo::MsgFunc_OffWeapon( const char *pszName, int iSize, void *pbuf )
+{
+	BEGIN_READ( pbuf, iSize );
+
+	const char *modelName = READ_STRING();
+	int anim = READ_BYTE();
+	int body = READ_BYTE();
+
+	if( !modelName || !modelName[0] )
+	{
+		Offhand_Clear();
+		return 1;
+	}
+
+	int modelIndex = gEngfuncs.pEventAPI->EV_FindModelIndex( modelName );
+	Offhand_SetModel( modelIndex );
+	g_offhandState.sequence = anim;
+	g_offhandState.body = body;
 
 	return 1;
 }
